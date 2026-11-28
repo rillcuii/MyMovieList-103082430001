@@ -1,10 +1,8 @@
 // Displays a film's poster, metadata, and optional list interactions.
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/film.dart';
+import 'poster_film.dart';
 
 class KartuFilm extends StatelessWidget {
   const KartuFilm({
@@ -38,7 +36,11 @@ class KartuFilm extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              SizedBox(width: 82, height: 116, child: _buildPoster(context)),
+              SizedBox(
+                width: 82,
+                height: 116,
+                child: PosterFilm(path: film.posterPath),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -85,45 +87,6 @@ class KartuFilm extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPoster(BuildContext context) {
-    final path = film.posterPath;
-    if (path == null || path.isEmpty) {
-      return _posterPlaceholder(context);
-    }
-
-    final image = kIsWeb
-        ? Image.network(
-            path,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) =>
-                _posterPlaceholder(context),
-          )
-        : Image.file(
-            File(path),
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) =>
-                _posterPlaceholder(context),
-          );
-
-    return ClipRRect(borderRadius: BorderRadius.circular(8), child: image);
-  }
-
-  Widget _posterPlaceholder(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Icon(
-        Icons.movie_outlined,
-        size: 36,
-        color: colorScheme.onPrimaryContainer,
       ),
     );
   }

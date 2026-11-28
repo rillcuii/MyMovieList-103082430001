@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:mymovielist/controllers/film_controller.dart';
 import 'package:mymovielist/models/film.dart';
 import 'package:mymovielist/pages/film_list_page.dart';
+import 'package:mymovielist/widgets/kartu_film.dart';
 
 Film buatFilm({required String id, required String genre}) {
   return Film(
@@ -13,8 +14,15 @@ Film buatFilm({required String id, required String genre}) {
     genre: genre,
     rating: 7.5,
     tglTonton: DateTime(2026, 1, 1),
-    catatan: '',
+    catatan: 'Catatan $id',
   );
+}
+
+Future<void> doubleTapFilm(WidgetTester tester, Finder filmCard) async {
+  await tester.tap(filmCard);
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tap(filmCard);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -148,6 +156,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.daftarFilm, isEmpty);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('tapping a film opens its detail page', (tester) async {
+    final controller = Get.put(FilmController());
+    controller.tambahFilm(buatFilm(id: 'Inception', genre: 'Sci-Fi'));
+
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+    await tester.tap(find.byType(KartuFilm));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detail Film'), findsOneWidget);
+    expect(find.text('Film Inception'), findsOneWidget);
+    expect(find.text('Catatan Inception'), findsOneWidget);
+  });
+
+  testWidgets('double-tap confirms deletion and shows success snackbar', (
+    tester,
+  ) async {
+    final controller = Get.put(FilmController());
+    controller.tambahFilm(buatFilm(id: 'Inception', genre: 'Sci-Fi'));
+
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+    await doubleTapFilm(tester, find.byType(KartuFilm));
+
+    expect(find.text('Hapus film Film Inception?'), findsOneWidget);
+    expect(controller.daftarFilm, hasLength(1));
+
+    await tester.tap(find.text('HAPUS'));
+    await tester.pumpAndSettle();
+
+    expect(controller.daftarFilm, isEmpty);
+    expect(find.text('Film Dihapus'), findsOneWidget);
+    Get.closeCurrentSnackbar();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('canceling delete confirmation keeps the film', (tester) async {
+    final controller = Get.put(FilmController());
+    controller.tambahFilm(buatFilm(id: 'Inception', genre: 'Sci-Fi'));
+
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+    await doubleTapFilm(tester, find.byType(KartuFilm));
+    await tester.tap(find.text('BATAL'));
+    await tester.pumpAndSettle();
+
+    expect(controller.daftarFilm, hasLength(1));
     expect(find.byType(AlertDialog), findsNothing);
   });
 }

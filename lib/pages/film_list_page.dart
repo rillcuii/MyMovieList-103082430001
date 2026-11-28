@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
 import '../models/film.dart';
+import 'film_detail_page.dart';
 import '../widgets/chip_filter.dart';
 import '../widgets/kartu_film.dart';
 
@@ -70,8 +71,15 @@ class FilmListPage extends StatelessWidget {
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
                   itemCount: films.length,
-                  itemBuilder: (context, index) =>
-                      KartuFilm(film: films[index]),
+                  itemBuilder: (context, index) {
+                    final film = films[index];
+                    return KartuFilm(
+                      film: film,
+                      onTap: () =>
+                          Get.to<void>(() => FilmDetailPage(film: film)),
+                      onDoubleTap: () => _tampilkanKonfirmasiHapus(film),
+                    );
+                  },
                 );
               }),
             ),
@@ -97,6 +105,36 @@ class FilmListPage extends StatelessWidget {
   void _bukaDialogTambahFilm() {
     Get.closeCurrentSnackbar();
     Get.dialog<void>(const _TambahFilmDialog());
+  }
+
+  void _tampilkanKonfirmasiHapus(Film film) {
+    Get.dialog<void>(
+      AlertDialog(
+        title: const Text('Konfirmasi Hapus'),
+        content: Text('Hapus film ${film.judul}?'),
+        actions: [
+          TextButton(onPressed: Get.back, child: const Text('BATAL')),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Get.find<FilmController>().hapusFilm(film.id);
+              Get.back<void>();
+              Get.snackbar(
+                'Film Dihapus',
+                '"${film.judul}" berhasil dihapus.',
+                backgroundColor: Colors.redAccent,
+                colorText: Colors.white,
+                snackPosition: SnackPosition.BOTTOM,
+              );
+            },
+            child: const Text('HAPUS'),
+          ),
+        ],
+      ),
+    );
   }
 }
 
