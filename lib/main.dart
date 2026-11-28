@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'controllers/film_controller.dart';
+import 'pages/home_page.dart';
 
 void main() {
   Get.put(FilmController());
@@ -29,7 +30,7 @@ class MainApp extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
         ),
       ),
-      home: const Scaffold(body: Center(child: Text('MyMovieList'))),
+      home: const HomePage(),
     );
   }
 }
