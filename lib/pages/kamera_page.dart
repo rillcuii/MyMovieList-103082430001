@@ -129,6 +129,32 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
     }
   }
 
+  VoidCallback? _captureAction(CameraController? controller) {
+    if (_isInitializing || _isCapturing || controller == null) return null;
+    return _capturePhoto;
+  }
+
+  VoidCallback? _switchCameraAction() {
+    if (_isInitializing || _cameras.length <= 1) return null;
+    return _switchCamera;
+  }
+
+  Widget _captureIcon() {
+    if (_isCapturing) {
+      return const SizedBox(
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
+    }
+    return const Icon(Icons.camera_alt);
+  }
+
+  String _captureLabel() {
+    if (_isCapturing) return 'Mengambil...';
+    return 'Ambil Foto';
+  }
+
   Future<void> _openCapturedPhoto() async {
     final photo = _capturedPhoto;
     if (photo == null) return;
@@ -174,10 +200,16 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
                     const SizedBox(height: 12),
                     Text(_errorMessage!, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton.icon(
+                    FilledButton(
                       onPressed: _loadCameras,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Coba Lagi'),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.refresh),
+                          SizedBox(width: 8),
+                          Text('Coba Lagi'),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -218,29 +250,30 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
           child: Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _isInitializing || _cameras.length <= 1
-                      ? null
-                      : _switchCamera,
-                  icon: const Icon(Icons.flip_camera_android),
-                  label: const Text('Ganti Kamera'),
+                child: OutlinedButton(
+                  onPressed: _switchCameraAction(),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.flip_camera_android),
+                      SizedBox(width: 8),
+                      Flexible(child: Text('Ganti Kamera')),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed:
-                      _isInitializing || _isCapturing || controller == null
-                      ? null
-                      : _capturePhoto,
-                  icon: _isCapturing
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.camera_alt),
-                  label: Text(_isCapturing ? 'Mengambil...' : 'Ambil Foto'),
+                child: FilledButton(
+                  onPressed: _captureAction(controller),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _captureIcon(),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(_captureLabel())),
+                    ],
+                  ),
                 ),
               ),
             ],
