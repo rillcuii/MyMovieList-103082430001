@@ -47,5 +47,7 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Project documentation and screenshots
-/docs/
+# Ignore project docs except screenshots required by the assignment
+/docs/*
+!/docs/screenshots/
+!/docs/screenshots/**
