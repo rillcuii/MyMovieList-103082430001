@@ -5,7 +5,9 @@ import 'package:get/get.dart';
 import '../controllers/film_controller.dart';
 import '../models/film.dart';
 import 'film_detail_page.dart';
+import 'film_edit_page.dart';
 import '../widgets/chip_filter.dart';
+import '../widgets/form_film_fields.dart';
 import '../widgets/kartu_film.dart';
 
 class FilmListPage extends StatelessWidget {
@@ -77,6 +79,8 @@ class FilmListPage extends StatelessWidget {
                       film: film,
                       onTap: () =>
                           Get.to<void>(() => FilmDetailPage(film: film)),
+                      onLongPress: () =>
+                          Get.to<void>(() => FilmEditPage(film: film)),
                       onDoubleTap: () => _tampilkanKonfirmasiHapus(film),
                     );
                   },
@@ -146,12 +150,10 @@ class _TambahFilmDialog extends StatefulWidget {
 }
 
 class _TambahFilmDialogState extends State<_TambahFilmDialog> {
-  static const _genres = ['Action', 'Drama', 'Comedy', 'Horror', 'Sci-Fi'];
-
   final _judulController = TextEditingController();
   final _catatanController = TextEditingController();
   final RxString _judulError = ''.obs;
-  final RxString _genreTerpilih = _genres.first.obs;
+  final RxString _genreTerpilih = FormFilmFields.genres.first.obs;
   final RxDouble _rating = 5.0.obs;
   final Rx<DateTime> _tglTonton = DateTime.now().obs;
 
@@ -224,88 +226,25 @@ class _TambahFilmDialogState extends State<_TambahFilmDialog> {
     return AlertDialog(
       scrollable: true,
       title: const Text('Tambah Film'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Obx(
-            () => TextField(
-              controller: _judulController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: _validasiJudul,
-              decoration: InputDecoration(
-                labelText: 'Judul',
-                prefixIcon: const Icon(Icons.movie_outlined),
-                errorText: _judulError.value.isEmpty ? null : _judulError.value,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _catatanController,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Catatan',
-              prefixIcon: Icon(Icons.notes_outlined),
-              alignLabelWithHint: true,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => DropdownButtonFormField<String>(
-              initialValue: _genreTerpilih.value,
-              decoration: const InputDecoration(
-                labelText: 'Genre',
-                prefixIcon: Icon(Icons.category_outlined),
-              ),
-              items: [
-                for (final genre in _genres)
-                  DropdownMenuItem(value: genre, child: Text(genre)),
-              ],
-              onChanged: (genre) {
-                if (genre != null) {
-                  _genreTerpilih.value = genre;
-                }
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          Obx(
-            () => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Rating: ${_rating.value.toStringAsFixed(1)}'),
-                Slider(
-                  value: _rating.value,
-                  min: 0,
-                  max: 10,
-                  divisions: 20,
-                  label: _rating.value.toStringAsFixed(1),
-                  onChanged: (rating) => _rating.value = rating,
-                ),
-              ],
-            ),
-          ),
-          Obx(
-            () => OutlinedButton.icon(
-              onPressed: _pilihTanggal,
-              icon: const Icon(Icons.calendar_today_outlined),
-              label: Text('Tanggal: ${_formatTanggal(_tglTonton.value)}'),
-            ),
-          ),
-        ],
+      content: Obx(
+        () => FormFilmFields(
+          judulController: _judulController,
+          catatanController: _catatanController,
+          judulError: _judulError.value.isEmpty ? null : _judulError.value,
+          genreTerpilih: _genreTerpilih.value,
+          rating: _rating.value,
+          tglTonton: _tglTonton.value,
+          autofocusJudul: true,
+          onJudulChanged: _validasiJudul,
+          onGenreChanged: (genre) => _genreTerpilih.value = genre,
+          onRatingChanged: (rating) => _rating.value = rating,
+          onPilihTanggal: _pilihTanggal,
+        ),
       ),
       actions: [
         TextButton(onPressed: Get.back, child: const Text('BATAL')),
         FilledButton(onPressed: _simpanFilm, child: const Text('SIMPAN')),
       ],
     );
-  }
-
-  String _formatTanggal(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
   }
 }
