@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'beranda_page.dart';
+import 'film_list_page.dart';
 import 'profil_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -15,7 +16,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final RxInt _selectedIndex = 0.obs;
 
-  static const _pages = [BerandaPage(), _DaftarFilmTab(), ProfilPage()];
+  static const _pages = [BerandaPage(), FilmListPage(), ProfilPage()];
 
   @override
   void dispose() {
@@ -53,14 +54,5 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     });
-  }
-}
-
-class _DaftarFilmTab extends StatelessWidget {
-  const _DaftarFilmTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SafeArea(child: Center(child: Text('Daftar Film')));
   }
 }
