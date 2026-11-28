@@ -57,9 +57,97 @@ void main() {
 
     await tester.tap(find.text('TAMBAH'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Form tambah film akan tersedia pada tahap berikutnya.'),
-      findsOneWidget,
-    );
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+  });
+
+  testWidgets('invalid title shows inline validation and error snackbar', (
+    tester,
+  ) async {
+    Get.put(FilmController());
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TAMBAH'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SIMPAN'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Judul wajib diisi minimal 2 karakter.'), findsOneWidget);
+    expect(find.text('Input Tidak Valid'), findsOneWidget);
+    Get.closeCurrentSnackbar();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('valid form adds a film and closes the dialog', (tester) async {
+    final controller = Get.put(FilmController());
+    final today = DateTime.now();
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TAMBAH'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Inception');
+    await tester.enterText(find.byType(TextField).last, 'Cerita menarik');
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Drama').last);
+    await tester.pumpAndSettle();
+
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    expect(slider.min, 0);
+    expect(slider.max, 10);
+    expect(slider.divisions, 20);
+
+    await tester.tap(find.text('SIMPAN'));
+    await tester.pumpAndSettle();
+
+    expect(controller.daftarFilm, hasLength(1));
+    expect(controller.daftarFilm.single.judul, 'Inception');
+    expect(controller.daftarFilm.single.genre, 'Drama');
+    expect(controller.daftarFilm.single.catatan, 'Cerita menarik');
+    expect(controller.daftarFilm.single.rating, 5.0);
+    expect(controller.daftarFilm.single.tglTonton.year, today.year);
+    expect(controller.daftarFilm.single.tglTonton.month, today.month);
+    expect(controller.daftarFilm.single.tglTonton.day, today.day);
+    expect(find.text('Film Ditambahkan'), findsOneWidget);
+    Get.closeCurrentSnackbar();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('add form fits a 360x640 viewport', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Get.put(FilmController());
+
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TAMBAH'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('BATAL closes the dialog without adding a film', (tester) async {
+    final controller = Get.put(FilmController());
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TAMBAH'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BATAL'));
+    await tester.pumpAndSettle();
+
+    expect(controller.daftarFilm, isEmpty);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }
