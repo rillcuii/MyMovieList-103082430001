@@ -47,9 +47,12 @@ class FilmDetailPage extends StatelessWidget {
                         ? film.posterPath
                         : films[index].posterPath;
 
-                    return PosterFilm(
-                      path: posterPath,
-                      borderRadius: BorderRadius.circular(16),
+                    return Hero(
+                      tag: film.id,
+                      child: PosterFilm(
+                        path: posterPath,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     );
                   }),
                 ),

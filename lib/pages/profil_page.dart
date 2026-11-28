@@ -73,6 +73,17 @@ class _ProfilPageState extends State<ProfilPage> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.dark_mode_outlined),
+              title: const Text('Mode Gelap'),
+              subtitle: const Text('Sesuaikan tampilan aplikasi'),
+              value: Get.isDarkMode,
+              onChanged: (isDark) => Get.changeThemeMode(
+                isDark ? ThemeMode.dark : ThemeMode.light,
+              ),
+            ),
+            const SizedBox(height: 16),
             _buildTextField(
               controller: _namaController,
               label: 'Nama Lengkap',

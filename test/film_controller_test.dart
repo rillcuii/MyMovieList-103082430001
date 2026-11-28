@@ -33,6 +33,7 @@ void main() {
     test('starts with an empty catalog', () {
       expect(controller.daftarFilm, isEmpty);
       expect(controller.filterGenre.value, isEmpty);
+      expect(controller.searchQuery.value, isEmpty);
     });
 
     test('adds, updates, and deletes films by id', () {
@@ -73,6 +74,74 @@ void main() {
 
       controller.gantiFilter('');
       expect(controller.daftarFilmTerfilter, hasLength(2));
+    });
+
+    test('searches titles case-insensitively alongside the genre filter', () {
+      controller
+        ..tambahFilm(buatFilm(id: 'inception', judul: 'Inception'))
+        ..tambahFilm(
+          buatFilm(id: 'interstellar', judul: 'Interstellar', genre: 'Sci-Fi'),
+        )
+        ..cariFilm('CEPTION');
+
+      expect(controller.daftarFilmTerfilter.map((film) => film.id), [
+        'inception',
+      ]);
+
+      controller
+        ..gantiFilter('Sci-Fi')
+        ..cariFilm('');
+      expect(controller.daftarFilmTerfilter.map((film) => film.id), [
+        'interstellar',
+      ]);
+    });
+
+    test('sorts films by newest date, highest rating, and title', () {
+      controller
+        ..tambahFilm(
+          buatFilm(
+            id: 'zeta',
+            judul: 'Zeta',
+            rating: 7,
+            tglTonton: DateTime(2025),
+          ),
+        )
+        ..tambahFilm(
+          buatFilm(
+            id: 'alpha',
+            judul: 'Alpha',
+            rating: 9,
+            tglTonton: DateTime(2024),
+          ),
+        )
+        ..tambahFilm(
+          buatFilm(
+            id: 'beta',
+            judul: 'Beta',
+            rating: 8,
+            tglTonton: DateTime(2026),
+          ),
+        );
+
+      expect(controller.daftarFilmTerfilter.map((film) => film.id), [
+        'beta',
+        'zeta',
+        'alpha',
+      ]);
+
+      controller.gantiUrutan(FilmSortOption.rating);
+      expect(controller.daftarFilmTerfilter.map((film) => film.id), [
+        'alpha',
+        'beta',
+        'zeta',
+      ]);
+
+      controller.gantiUrutan(FilmSortOption.judul);
+      expect(controller.daftarFilmTerfilter.map((film) => film.id), [
+        'alpha',
+        'beta',
+        'zeta',
+      ]);
     });
 
     test('returns up to three films newest first', () {

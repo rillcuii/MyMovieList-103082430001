@@ -30,6 +30,14 @@ class MainApp extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
         ),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: Brightness.dark,
+        ),
+      ),
+      themeMode: ThemeMode.light,
       home: const HomePage(),
     );
   }

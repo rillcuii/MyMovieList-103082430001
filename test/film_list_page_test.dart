@@ -30,6 +30,54 @@ void main() {
     Get.reset();
   });
 
+  testWidgets('searches titles and sorts the visible film list', (
+    tester,
+  ) async {
+    final controller = Get.put(FilmController());
+    controller
+      ..tambahFilm(
+        Film(
+          id: 'lower',
+          judul: 'Film Lower',
+          genre: 'Drama',
+          rating: 6,
+          tglTonton: DateTime(2025),
+          catatan: '',
+        ),
+      )
+      ..tambahFilm(
+        Film(
+          id: 'higher',
+          judul: 'Film Higher',
+          genre: 'Drama',
+          rating: 9,
+          tglTonton: DateTime(2024),
+          catatan: '',
+        ),
+      );
+
+    await tester.pumpWidget(const GetMaterialApp(home: FilmListPage()));
+
+    await tester.enterText(
+      find.byKey(const ValueKey('film-search-field')),
+      'HIGHER',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Film Higher'), findsOneWidget);
+    expect(find.text('Film Lower'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('film-search-field')), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Urutkan film'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckedPopupMenuItem<FilmSortOption>).at(1));
+    await tester.pumpAndSettle();
+
+    expect(controller.sortOption.value, FilmSortOption.rating);
+    expect(find.text('Film Higher'), findsOneWidget);
+    expect(find.text('Film Lower'), findsOneWidget);
+  });
+
   testWidgets('filters the visible film list when a genre chip is selected', (
     tester,
   ) async {
@@ -66,7 +114,13 @@ void main() {
     await tester.tap(find.text('TAMBAH'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('invalid title shows inline validation and error snackbar', (
@@ -98,8 +152,12 @@ void main() {
     await tester.tap(find.text('TAMBAH'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, 'Inception');
-    await tester.enterText(find.byType(TextField).last, 'Cerita menarik');
+    final formFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(formFields.first, 'Inception');
+    await tester.enterText(formFields.last, 'Cerita menarik');
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Drama').last);
@@ -171,6 +229,12 @@ void main() {
     expect(find.text('Detail Film'), findsOneWidget);
     expect(find.text('Film Inception'), findsOneWidget);
     expect(find.text('Catatan Inception'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Hero && widget.tag == 'Inception',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('double-tap confirms deletion and shows success snackbar', (

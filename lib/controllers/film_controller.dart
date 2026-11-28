@@ -3,17 +3,36 @@ import 'package:get/get.dart';
 
 import '../models/film.dart';
 
+enum FilmSortOption { tanggal, rating, judul }
+
 class FilmController extends GetxController {
   final RxList<Film> daftarFilm = <Film>[].obs;
   final RxString filterGenre = ''.obs;
+  final RxString searchQuery = ''.obs;
+  final Rx<FilmSortOption> sortOption = FilmSortOption.tanggal.obs;
 
   List<Film> get daftarFilmTerfilter {
     final genre = filterGenre.value;
-    if (genre.isEmpty) {
-      return daftarFilm.toList();
+    final query = searchQuery.value.trim().toLowerCase();
+    final films = daftarFilm.where((film) {
+      final matchesGenre = genre.isEmpty || film.genre == genre;
+      final matchesQuery =
+          query.isEmpty || film.judul.toLowerCase().contains(query);
+      return matchesGenre && matchesQuery;
+    }).toList();
+
+    switch (sortOption.value) {
+      case FilmSortOption.tanggal:
+        films.sort((a, b) => b.tglTonton.compareTo(a.tglTonton));
+      case FilmSortOption.rating:
+        films.sort((a, b) => b.rating.compareTo(a.rating));
+      case FilmSortOption.judul:
+        films.sort(
+          (a, b) => a.judul.toLowerCase().compareTo(b.judul.toLowerCase()),
+        );
     }
 
-    return daftarFilm.where((film) => film.genre == genre).toList();
+    return films;
   }
 
   List<Film> get filmTerbaru {
@@ -64,5 +83,13 @@ class FilmController extends GetxController {
 
   void gantiFilter(String genre) {
     filterGenre.value = genre;
+  }
+
+  void cariFilm(String query) {
+    searchQuery.value = query;
+  }
+
+  void gantiUrutan(FilmSortOption option) {
+    sortOption.value = option;
   }
 }

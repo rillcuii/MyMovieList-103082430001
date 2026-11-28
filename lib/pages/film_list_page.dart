@@ -35,14 +35,52 @@ class FilmListPage extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('film-search-field'),
+                      onChanged: controller.cariFilm,
+                      decoration: InputDecoration(
+                        hintText: 'Cari judul film...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  PopupMenuButton<FilmSortOption>(
+                    tooltip: 'Urutkan film',
+                    icon: const Icon(Icons.sort),
+                    onSelected: controller.gantiUrutan,
+                    itemBuilder: (context) => FilmSortOption.values
+                        .map(
+                          (option) => CheckedPopupMenuItem<FilmSortOption>(
+                            value: option,
+                            checked: controller.sortOption.value == option,
+                            child: Text(_labelUrutan(option)),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
             const Padding(
-              padding: EdgeInsets.only(left: 16, right: 16, bottom: 8),
+              padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
               child: ChipFilter(),
             ),
             Expanded(
               child: Obx(() {
                 final films = controller.daftarFilmTerfilter;
                 if (films.isEmpty) {
+                  final isCatalogEmpty = controller.daftarFilm.isEmpty;
+                  final isSearching = controller.searchQuery.value
+                      .trim()
+                      .isNotEmpty;
+
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
@@ -56,14 +94,20 @@ class FilmListPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            controller.daftarFilm.isEmpty
+                            isCatalogEmpty
                                 ? 'Belum ada film di daftar.'
+                                : isSearching
+                                ? 'Tidak ada film yang cocok dengan pencarian.'
                                 : 'Tidak ada film untuk filter ini.',
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          const SizedBox(height: 4),
-                          const Text('Tekan Tambah Film untuk mulai mencatat.'),
+                          if (isCatalogEmpty) ...[
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Tekan Tambah Film untuk mulai mencatat.',
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -140,6 +184,14 @@ class FilmListPage extends StatelessWidget {
       ),
     );
   }
+}
+
+String _labelUrutan(FilmSortOption option) {
+  return switch (option) {
+    FilmSortOption.tanggal => 'Tanggal terbaru',
+    FilmSortOption.rating => 'Rating tertinggi',
+    FilmSortOption.judul => 'Judul A-Z',
+  };
 }
 
 class _TambahFilmDialog extends StatefulWidget {

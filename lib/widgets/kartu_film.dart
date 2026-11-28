@@ -39,7 +39,10 @@ class KartuFilm extends StatelessWidget {
               SizedBox(
                 width: 82,
                 height: 116,
-                child: PosterFilm(path: film.posterPath),
+                child: Hero(
+                  tag: film.id,
+                  child: PosterFilm(path: film.posterPath),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
