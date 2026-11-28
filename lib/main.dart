@@ -1,6 +1,11 @@
+// Configures the app entry point, global dependencies, and visual theme.
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'controllers/film_controller.dart';
 
 void main() {
+  Get.put(FilmController());
   runApp(const MainApp());
 }
 
@@ -9,8 +14,22 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    const seedColor = Color(0xFF6750A4);
+    const backgroundColor = Color(0xFFF8F7FC);
+
+    return GetMaterialApp(
+      title: 'MyMovieList',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: seedColor),
+        scaffoldBackgroundColor: backgroundColor,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: backgroundColor,
+          surfaceTintColor: Colors.transparent,
+        ),
+      ),
+      home: const Scaffold(body: Center(child: Text('MyMovieList'))),
     );
   }
 }
