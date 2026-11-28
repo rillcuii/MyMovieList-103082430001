@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../controllers/film_controller.dart';
 import '../models/film.dart';
 import 'kamera_page.dart';
 import '../widgets/poster_film.dart';
@@ -37,10 +38,20 @@ class FilmDetailPage extends StatelessWidget {
                 child: SizedBox(
                   width: 220,
                   height: 280,
-                  child: PosterFilm(
-                    path: film.posterPath,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  child: Obx(() {
+                    final films = Get.find<FilmController>().daftarFilm;
+                    final index = films.indexWhere(
+                      (item) => item.id == film.id,
+                    );
+                    final posterPath = index < 0
+                        ? film.posterPath
+                        : films[index].posterPath;
+
+                    return PosterFilm(
+                      path: posterPath,
+                      borderRadius: BorderRadius.circular(16),
+                    );
+                  }),
                 ),
               ),
               const SizedBox(height: 20),
