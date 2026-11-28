@@ -1,7 +1,9 @@
 // Presents a selected film's poster and complete viewing details.
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/film.dart';
+import 'kamera_page.dart';
 import '../widgets/poster_film.dart';
 
 class FilmDetailPage extends StatelessWidget {
@@ -20,6 +22,11 @@ class FilmDetailPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Film')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Get.to<void>(() => KameraFilmPage(film: film)),
+        icon: const Icon(Icons.camera_alt_outlined),
+        label: const Text('Buka Kamera'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
